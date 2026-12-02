@@ -1,0 +1,4 @@
+.DS_Store
+.mrscraper/
+.env
+*.log

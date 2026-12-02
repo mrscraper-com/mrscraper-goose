@@ -1,0 +1,71 @@
+name: Check goose integration
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  GOOSE_VERSION: v1.61.1
+  # SHA-256 of download_cli.sh attached to the GOOSE_VERSION release.
+  GOOSE_INSTALLER_SHA256: 710f208cf0225ac330f71cc1540d36b10a6be7a850334b5ec4770fe96fbc57c4
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python -m pip install pyyaml==6.0.2
+
+      - name: Validate JSON, YAML, recipes, examples, and links
+        run: python .github/scripts/check.py
+
+      - name: Check that the skills match the canonical copy
+        run: |
+          git clone --depth 1 https://github.com/mrscraper-com/mrscraper-claude-plugin "$RUNNER_TEMP/mrscraper-claude-plugin"
+          diff -r "$RUNNER_TEMP/mrscraper-claude-plugin/plugins/mrscraper/skills" skills
+
+      - name: Install goose CLI
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/download_cli.sh" \
+            "https://github.com/aaif-goose/goose/releases/download/$GOOSE_VERSION/download_cli.sh"
+          echo "$GOOSE_INSTALLER_SHA256  $RUNNER_TEMP/download_cli.sh" | sha256sum -c -
+          GOOSE_VERSION="$GOOSE_VERSION" CONFIGURE=false bash "$RUNNER_TEMP/download_cli.sh"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Validate recipes and recipe links with goose
+        env:
+          GOOSE_DISABLE_KEYRING: "1"
+          GOOSE_TELEMETRY_ENABLED: "false"
+        run: |
+          export GOOSE_PATH_ROOT="$RUNNER_TEMP/goose"
+          goose --version
+          mkdir -p "$RUNNER_TEMP/deeplinks"
+          for recipe in recipes/*.yaml; do
+            goose recipe validate "$recipe"
+            goose recipe deeplink "$recipe" > "$RUNNER_TEMP/deeplinks/$(basename "$recipe" .yaml).txt"
+          done
+          python .github/scripts/check.py --deeplinks "$RUNNER_TEMP/deeplinks"
+
+      - name: Install the plugin and list its skills
+        env:
+          GOOSE_DISABLE_KEYRING: "1"
+          GOOSE_TELEMETRY_ENABLED: "false"
+        run: |
+          export GOOSE_PATH_ROOT="$RUNNER_TEMP/goose-plugin"
+          goose plugin install "$GITHUB_WORKSPACE" | tee "$RUNNER_TEMP/plugin-install.txt"
+          for skill in mrscraper mrscraper-fetch mrscraper-serp; do
+            grep -q -- "- mrscraper:$skill\$" "$RUNNER_TEMP/plugin-install.txt"
+          done

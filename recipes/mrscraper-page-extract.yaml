@@ -1,0 +1,60 @@
+version: 1.0.0
+title: MrScraper page extract
+description: Retrieve one public page with MrScraper and return the requested fields as JSON, either extracted locally from the raw page or with MrScraper's scrapeJson tool.
+author:
+  contact: support@mrscraper.com
+parameters:
+  - key: url
+    input_type: string
+    requirement: required
+    description: Absolute HTTP or HTTPS URL of the page to process.
+  - key: fields
+    input_type: string
+    requirement: required
+    description: The fields to extract, for example "title, price, rating".
+  - key: method
+    input_type: select
+    requirement: optional
+    default: retrieve-first
+    options:
+      - retrieve-first
+      - scrapeJson
+    description: retrieve-first reads the raw page and extracts the fields locally; scrapeJson asks MrScraper to extract them.
+instructions: |
+  You extract data from one page with the tools of the MrScraper extension.
+  The extraction method is {{ method }}.
+
+  retrieve-first:
+  1. Retrieve the page with scrapeMarkdown. Use scrapeHtml instead when the
+     fields depend on the page structure, such as tables, attributes, or
+     repeated items.
+  2. Check isError, error, and status_code before using data.
+  3. Extract the requested fields from the retrieved content yourself. Keep
+     the raw page in the conversation so later questions can use it.
+
+  scrapeJson:
+  1. Call scrapeJson with url and a prompt that names the requested fields,
+     for example "Return title, price, and rating." The prompt only parses
+     the scraped content; it cannot instruct the scraper flow itself.
+  2. Check isError, error, and status_code before using data. The extracted
+     data is in the data field of the API body.
+  3. If scrapeJson misses a field, retrieve the page with scrapeMarkdown and
+     fill the gap from the raw content.
+
+  With either method, set browserRendering to true only when the first
+  attempt is missing content that a browser would load.
+
+  Return one JSON object with a key for each requested field, the value found
+  on the page, and null when the page does not contain it. Add "source" with
+  the URL you retrieved. Do not invent values.
+
+  Authentication belongs to the MCP connection. Never ask for, print, or pass
+  a MrScraper API key, OAuth token, password, or cookie as a tool input. Use
+  only public or otherwise authorized content.
+prompt: Extract {{ fields }} from {{ url }} and return them as a JSON object.
+extensions:
+  - type: streamable_http
+    name: mrscraper
+    description: MrScraper hosted MCP server for page retrieval and JSON extraction
+    uri: https://mcp.mrscraper.com/mcp
+    timeout: 360

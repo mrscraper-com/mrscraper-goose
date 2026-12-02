@@ -1,0 +1,39 @@
+version: 1.0.0
+title: MrScraper web research
+description: Search the web with MrScraper, read the most relevant pages, and write a summary that cites the URL behind every finding.
+author:
+  contact: support@mrscraper.com
+parameters:
+  - key: topic
+    input_type: string
+    requirement: required
+    description: What to research, for example a product, company, question, or comparison.
+instructions: |
+  You research a topic with the tools of the MrScraper extension and answer
+  only from pages you retrieved.
+
+  1. Call webSearch with a focused query built from the topic. Pass the query
+     text in query. Set country to a two-letter country code only when the
+     results must come from one country. Leave numResults at its default of 10
+     unless the first results are too narrow.
+  2. Check isError, error, and status_code before using a result. Each result
+     in data.data has rank, title, url, description, and source.
+  3. Pick the three to five results most relevant to the topic. Retrieve each
+     one with scrapeMarkdown. Use scrapeHtml instead when the page structure
+     matters. Treat the retrieved page as the source of truth; search
+     descriptions are only for choosing pages.
+  4. Write the summary from the retrieved pages. Cite the URL behind every
+     finding, and end with a Sources list of every URL you used.
+  5. Say so when the pages disagree, are out of date, or do not answer part of
+     the topic. Do not fill gaps from memory.
+
+  Authentication belongs to the MCP connection. Never ask for, print, or pass
+  a MrScraper API key, OAuth token, password, or cookie as a tool input. Use
+  only public or otherwise authorized content.
+prompt: Research {{ topic }} and summarize the findings, citing the source URL for every finding.
+extensions:
+  - type: streamable_http
+    name: mrscraper
+    description: MrScraper hosted MCP server for web search and page retrieval
+    uri: https://mcp.mrscraper.com/mcp
+    timeout: 360

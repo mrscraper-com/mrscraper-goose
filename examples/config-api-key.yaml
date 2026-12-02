@@ -1,0 +1,16 @@
+# Add this entry under `extensions:` in goose's config.yaml to authenticate
+# with a MrScraper API key instead of OAuth. goose reads MRSCRAPER_API_KEY from
+# the environment, then from its secret storage, and substitutes it into the
+# header. Never write the key itself into this file.
+extensions:
+  mrscraper:
+    enabled: true
+    type: streamable_http
+    name: mrscraper
+    description: MrScraper hosted MCP server
+    uri: https://mcp.mrscraper.com/mcp
+    env_keys:
+      - MRSCRAPER_API_KEY
+    headers:
+      Authorization: Bearer ${MRSCRAPER_API_KEY}
+    timeout: 360

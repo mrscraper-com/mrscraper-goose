@@ -1,0 +1,21 @@
+{
+  "name": "mrscraper",
+  "version": "0.1.0",
+  "description": "Skills that help goose use the hosted MrScraper MCP server to retrieve web pages as HTML, Markdown, or screenshots, discover pages through web search, and check account usage.",
+  "author": {
+    "name": "MrScraper",
+    "email": "support@mrscraper.com",
+    "url": "https://mrscraper.com"
+  },
+  "homepage": "https://docs.mrscraper.com/docs/getting-started/mcp-server",
+  "repository": "https://github.com/mrscraper-com/mrscraper-goose",
+  "license": "MIT",
+  "keywords": [
+    "mrscraper",
+    "mcp",
+    "web-scraping",
+    "data-extraction",
+    "web-search",
+    "research"
+  ]
+}

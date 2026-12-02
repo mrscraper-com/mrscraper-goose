@@ -1,0 +1,10 @@
+# Add this entry under `extensions:` in goose's config.yaml.
+# goose signs you in to MrScraper with OAuth 2.1 the first time it connects.
+extensions:
+  mrscraper:
+    enabled: true
+    type: streamable_http
+    name: mrscraper
+    description: MrScraper hosted MCP server
+    uri: https://mcp.mrscraper.com/mcp
+    timeout: 360
